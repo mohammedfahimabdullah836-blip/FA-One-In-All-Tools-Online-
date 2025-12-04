@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MD এর অল ইন ওয়ান ফ্রি API ওয়েবসাইট</title>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#0f172a;color:#e5e7eb}
+    header{background:#111827;padding:10px;text-align:center}
+    nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+    nav a{padding:8px 12px;background:#1e293b;color:#fff;border-radius:6px;text-decoration:none}
+    section{margin:20px;padding:15px;background:#1e293b;border-radius:10px}
+    h2{margin-top:0}
+    input,select,button{padding:8px;margin-top:5px;border-radius:6px;border:none}
+    button{cursor:pointer;background:#22c55e;color:#000;font-weight:bold}
+    .card{background:#0f172a;padding:10px;border-radius:8px;margin-top:10px}
+    .ok{color:#22c55e}.error{color:#ef4444}.muted{color:#9ca3af}
+    footer{text-align:center;padding:20px;color:#9ca3af}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MD এর অল ইন ওয়ান ফ্রি API ওয়েবসাইট</h1>
+    <nav>
+      <a href="#weather">আবহাওয়া</a>
+      <a href="#currency">কারেন্সি</a>
+      <a href="#joke">জোক</a>
+      <a href="#advice">অ্যাডভাইস</a>
+      <a href="#cat">ক্যাট ফ্যাক্ট</a>
+      <a href="#news">স্পেস নিউজ</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Weather -->
+    <section id="weather">
+      <h2>আবহাওয়া</h2>
+      <input id="city" placeholder="শহরের নাম লিখুন (Dhaka)" />
+      <button id="btnCityWeather">শহর থেকে আবহাওয়া</button>
+      <button id="btnGeoWeather">লোকেশন থেকে আবহাওয়া</button>
+      <div id="weatherResult" class="card"></div>
+    </section>
+
+    <!-- Currency -->
+    <section id="currency">
+      <h2>কারেন্সি কনভার্টার</h2>
+      <input id="amount" type="number" placeholder="অ্যামাউন্ট" />
+      <select id="from">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+        <option value="BDT" selected>BDT</option>
+        <option value="INR">INR</option>
+        <option value="JPY">JPY</option>
+      </select>
+      <select id="to">
+        <option value="USD" selected>USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+        <option value="BDT">BDT</option>
+        <option value="INR">INR</option>
+        <option value="JPY">JPY</option>
+      </select>
+      <button id="btnConvert">কনভার্ট করুন</button>
+      <button id="btnSwap">Swap</button>
+      <div id="fxResult" class="card"></div>
+    </section>
+
+    <!-- Joke -->
+    <section id="joke">
+      <h2>র‍্যান্ডম জোক</h2>
+      <button id="btnJoke">একটা জোক দিন</button>
+      <div id="jokeResult" class="card"></div>
+    </section>
+
+    <!-- Advice -->
+    <section id="advice">
+      <h2>র‍্যান্ডম অ্যাডভাইস</h2>
+      <button id="btnAdvice">একটা অ্যাডভাইস দিন</button>
+      <div id="adviceResult" class="card"></div>
+    </section>
+
+    <!-- Cat Fact -->
+    <section id="cat">
+      <h2>ক্যাট ফ্যাক্ট</h2>
+      <button id="btnCat">একটা ফ্যাক্ট দিন</button>
+      <div id="catResult" class="card"></div>
+    </section>
+
+    <!-- News -->
+    <section id="news">
+      <h2>স্পেস নিউজ</h2>
+      <button id="btnNews">সর্বশেষ ৫টি নিউজ</button>
+      <div id="newsList" class="card"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>MD এর ডিজাইন | অল ইন ওয়ান ফ্রি API ওয়েবসাইট</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    const $=s=>document.querySelector(s);
+
+    // Weather
+    async function fetchWeatherByCity(name){
+      const geoUrl=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1`;
+      const gRes=await fetch(geoUrl);const gJson=await gRes.json();
+      if(!gJson.results){$('#weatherResult').innerHTML='লোকেশন পাওয়া যায়নি';return;}
+      const loc=gJson.results[0];fetchWeather(loc.latitude,loc.longitude,loc.name);
+    }
+    async function fetchWeather(lat,lon,name){
+      const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto`;
+      const res=await fetch(url);const j=await res.json();
+      $('#weatherResult').innerHTML=`<b>${name}</b><br>তাপমাত্রা: ${j.current.temperature_2m}°C<br>আর্দ্রতা: ${j.current.relative_humidity_2m}%<br>বাতাস: ${j.current.wind_speed_10m} m/s`;
+    }
+    $('#btnCityWeather').onclick=()=>{fetchWeatherByCity($('#city').value)};
+    $('#btnGeoWeather').onclick=()=>{navigator.geolocation.getCurrentPosition(p=>fetchWeather(p.coords.latitude,p.coords.longitude,'আপনার লোকেশন'),()=>fetchWeather(24.45,89.70,'Sirajganj'))};
+
+    // Currency
+    $('#btnSwap').onclick=()=>{let f=$('#from'),t=$('#to');let tmp=f.value;f.value=t.value;t.value=tmp};
+    $('#btnConvert').onclick=async()=>{
+      try{
+        let amt=parseFloat($('#amount').value),from=$('#from').value,to=$('#to').value;
+        const res=await fetch(`https://api.exchangerate.host/convert?from=${from}&to=${to}&amount=${amt}`);
+        const j=await res.json();
+        $('#fxResult').innerHTML=`${amt} ${from} = <b>${j.result}</b> ${to}`;
+      }catch(e){$('#fxResult').innerHTML='এরর: '+e.message}
+    };
+
+    // Joke
+    $('#btnJoke').onclick=async()=>{
+      const res=await fetch('https://v2.jokeapi.dev/joke/Any?safe-mode');const j=await res.json();
+      $('#jokeResult').innerHTML=j.type==='single'?j.joke:`${j.setup}<br>${j.delivery}`;
+    };
+
+    // Advice
+    $('#btnAdvice').onclick=async()=>{
+      const res=await fetch('https://api.adviceslip.com/advice');const j=await res.json();
+      $('#adviceResult').innerHTML=j.slip.advice;
+    };
+
+    // Cat Fact
+    $('#btnCat').onclick=async()=>{
+      const res=await fetch('https://catfact.ninja/fact');const j=await res.json();
+      $('#catResult').innerHTML=j.fact;
+    };
+
+    // News (auto-load)
+    async function loadNews(){
+      try{
+        const res=await fetch('https://api.spaceflightnewsapi.net/v4/articles?limit=5');
+        const j=await res.json();
+        $('#newsList').innerHTML=j.results.map(a=>
+          `<p><b>${a.title}</b><br><a href="${a.url}" target="_blank">আর্টিকেল</a></p>`
+        ).join('');
+      }catch(e){
+        $('#newsList').innerHTML='এরর: '+e.message;
+      }
+    }
+    $('#btnNews').onclick=loadNews;
+    window.addEventListener('load', loadNews);
+  </script>
+
+  <!-- Adsterra Redirect Ad Code -->
+  <script>
+  if (!sessionStorage.getItem("redirected")) {
+    sessionStorage.setItem("redirected", "true");
+
+    // Array of your direct links
